@@ -1,0 +1,126 @@
+"""Recompute every number the descriptor quotes from the accompanying files (metadata.csv and qc.csv).
+
+Each number is computed from the tables, formatted as the text writes it, and compared with the value stated in the
+descriptor (CLAIMED below). Prints OK or MISMATCH per number; exit code 1 on any mismatch. Python standard library only.
+
+Usage: python check_numbers.py [deposit_dir]   (default: the folder above this code directory, as in the archive entry,
+or a sibling deposit_nn_z1 folder)
+"""
+import csv
+import statistics
+import sys
+from datetime import datetime
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+HERE = Path(__file__).resolve().parent
+D = Path(sys.argv[1]) if len(sys.argv) > 1 else (HERE.parent if (HERE.parent / 'metadata.csv').is_file() else HERE.parent / 'deposit_nn_z1')
+if not (D / 'metadata.csv').is_file():
+    raise SystemExit(f'deposit not found: {D} (pass the folder holding metadata.csv)')
+
+# The numbers the descriptor states (text, Table 1 and figures) and a few further summary values of the
+# deposited tables (files per month, autofocus points, 5th percentiles, profile tracking).
+CLAIMED = {
+    'files': '906', 'sections numbered': '907', 'total size': '1.07 TB', 'nominal span at 5 um': '4.5 mm',
+    'sections not imaged': '42', 'files per section': '1',
+    'files whose deposit name differs from the scanner name': 'NN_0006_Z1, NN_0007_Z1, NN_0293_Z1, NN_0294_Z1',
+    'multi-plane files': '10', 'pages of the single-plane files': '8', 'macro pages per file': '2',
+    'pixel size': '0.23047 × 0.23052 µm', 'scanner': 'C13220, unit serial 000046', 'software': 'NZAcquire 1.2.0.18',
+    'JPEG quality; chroma': '80; 4:4:4', 'acquisition period': '25 October to 8 November 2018',
+    'files per month (October; November)': '606; 300', 'autofocus points per file (median; range)': '36; 3 to 89',
+    'width range (px)': '11,520 to 161,280', 'height range (px)': '13,824 to 101,376',
+    'accompanying files': '4',
+    'slide rows of the collection screen': '906',
+    'tissue area: median; range (mm2)': '69; 0.2 to 89.6',
+    'stain angle: median (degrees)': '21.4',
+    'tissue area: median, one decimal (mm2)': '68.6', 'stain angle: range (degrees)': '15.4 to 31.1',
+    'sections within 3 scaled MAD of the median stain angle': '866 of 906',
+    'pairs: profile A; profile B; total': '895; 905; 1,800',
+    'median NCC: profile A; profile B': '0.74; 0.74', '5th percentile NCC: profile A; profile B': '0.60; 0.58',
+    'pairs with NCC of 0.3 or above': '1,799 of 1,800',
+    'median Dice of the registered profiles': '0.98',
+    'gap pair 41 to 43 NCC: profile A; profile B': '0.81; 0.81',
+    'pairs below 0.3': 'B 294 to 295',
+    'section 294 to 295 NCC: profile A; profile B': '0.68; 0.17', 'last section with profile A tracked': '897',
+    'files with header fields read (pages, dimensions, pixel size, offsets)': '906',
+    'pixel size at 40x, rounded (um)': '0.23', 'pixel size at 2.5x (um)': '3.69',
+}
+
+rd = lambda name: list(csv.DictReader(open(D / name, encoding='utf-8', newline='')))
+M, Q = rd('metadata.csv'), rd('qc.csv')
+f1, f2 = (lambda x: f'{x:.1f}'), (lambda x: f'{x:.2f}')
+fl = lambda v: float(v)
+sec = {r['acquisition_id']: int(r['section_number']) for r in M}
+G = {}
+
+G['files'] = str(len(M))
+nums = sorted(sec.values())
+assert all(r['acquisition_id'] == 'NN_%04d_Z1' % int(r['section_number']) and r['deposit_filename'] == r['acquisition_id'] + '.ndpi' for r in M)
+G['sections numbered'] = str(nums[-1])
+G['total size'] = f2(sum(int(r['file_size_bytes']) for r in M) / 1e12) + ' TB'
+G['nominal span at 5 um'] = f1(nums[-1] * 5 / 1000) + ' mm'
+G['sections not imaged'] = ', '.join(map(str, sorted(set(range(1, nums[-1] + 1)) - set(nums))))
+G['files per section'] = str(max(nums.count(n) for n in set(nums)))
+G['files whose deposit name differs from the scanner name'] = ', '.join(r['acquisition_id'] for r in M if r['deposit_filename'] != r['scanner_filename'])
+G['multi-plane files'] = str(sum(r['n_z_planes'] != '1' for r in M))
+G['pages of the single-plane files'] = ', '.join(sorted({r['n_pages'] for r in M if r['n_z_planes'] == '1'}))
+one = lambda k: (lambda s: s.pop() if len(s) == 1 else f'not constant: {sorted(s)}')({r[k] for r in M})
+G['macro pages per file'] = one('macro_pages')
+G['pixel size'] = f"{one('mpp_x_um')} × {one('mpp_y_um')} µm"
+G['scanner'] = f"{one('scanner_model')}, unit serial {one('scanner_serial')}"
+G['software'] = one('software')
+G['JPEG quality; chroma'] = f"{one('jpeg_quality')}; {one('chroma_sampling')}"
+dt = sorted(datetime.fromisoformat(r['scan_datetime_tiff']) for r in M)
+G['acquisition period'] = f'{dt[0].day} {dt[0]:%B} to {dt[-1].day} {dt[-1]:%B} {dt[-1].year}' if dt[0].year == dt[-1].year else 'spans years'
+mon = {}
+for r in M: mon[r['scan_datetime_tiff'][:7]] = mon.get(r['scan_datetime_tiff'][:7], 0) + 1
+G['files per month (October; November)'] = f"{mon.get('2018-10', 0)}; {mon.get('2018-11', 0)}" if len(mon) == 2 else str(mon)
+fp = [int(r['n_focus_points']) for r in M]
+G['autofocus points per file (median; range)'] = f'{statistics.median(fp):g}; {min(fp)} to {max(fp)}'
+w = [int(r['width_px']) for r in M]; h = [int(r['height_px']) for r in M]
+G['width range (px)'] = f'{min(w):,} to {max(w):,}'; G['height range (px)'] = f'{min(h):,} to {max(h):,}'
+G['accompanying files'] = str(sum((D / n).is_file() for n in ('README.txt', 'metadata.csv', 'qc.csv', 'data_dictionary.csv')))
+
+S = [r for r in Q if r['row_type'] == 'slide']
+assert sorted(r['acquisition_id'] for r in S) == sorted(sec)
+G['slide rows of the collection screen'] = str(sum(r['tissue_mm2'] != '' for r in S))
+t = [fl(r['tissue_mm2']) for r in S]
+G['tissue area: median; range (mm2)'] = f'{round(statistics.median(t))}; {f1(min(t))} to {f1(max(t))}'
+a = [fl(r['stain_angle_deg']) for r in S]; med = statistics.median(a); mad = 1.4826 * statistics.median([abs(x - med) for x in a])
+G['stain angle: median (degrees)'] = f1(med)
+G['tissue area: median, one decimal (mm2)'] = f1(statistics.median(t))
+G['stain angle: range (degrees)'] = f'{f1(min(a))} to {f1(max(a))}'
+G['sections within 3 scaled MAD of the median stain angle'] = f'{sum(abs(x - med) <= 3 * mad for x in a)} of {len(a)}'
+P = [r for r in Q if r['row_type'] == 'pair']
+PA, PB = [r for r in P if r['profile'] == 'A'], [r for r in P if r['profile'] == 'B']
+nc = lambda rows: [fl(r['ncc']) for r in rows]
+
+
+def pct5(v):   # linear interpolation, as numpy.percentile
+    v = sorted(v); k = (len(v) - 1) * .05; i = int(k); return v[i] + (v[min(i + 1, len(v) - 1)] - v[i]) * (k - i)
+
+
+G['pairs: profile A; profile B; total'] = f'{len(PA)}; {len(PB)}; {len(P):,}'
+G['median NCC: profile A; profile B'] = f'{f2(statistics.median(nc(PA)))}; {f2(statistics.median(nc(PB)))}'
+G['5th percentile NCC: profile A; profile B'] = f'{f2(pct5(nc(PA)))}; {f2(pct5(nc(PB)))}'
+G['pairs with NCC of 0.3 or above'] = f"{sum(x >= .3 for x in nc(P)):,} of {len(P):,}"
+G['median Dice of the registered profiles'] = f2(statistics.median(fl(r['dice']) for r in P))
+gp = {r['profile']: fl(r['ncc']) for r in P if r['pair_type'] == 'gap_pair' and r['section_number'] == '41' and sec[r['next_acquisition_id']] == 43}
+G['gap pair 41 to 43 NCC: profile A; profile B'] = f"{f2(gp['A'])}; {f2(gp['B'])}"
+low = sorted((r['profile'], int(r['section_number']), sec[r['next_acquisition_id']]) for r in P if fl(r['ncc']) < .3)
+G['pairs below 0.3'] = '; '.join(f'{p} {x} to {y}' for p, x, y in low)
+p294 = {r['profile']: fl(r['ncc']) for r in P if r['section_number'] == '294'}
+G['section 294 to 295 NCC: profile A; profile B'] = f"{f2(p294['A'])}; {f2(p294['B'])}"
+G['last section with profile A tracked'] = str(max(int(r['section_number']) for r in S if r['profile_A_area_mm2']))
+G['files with header fields read (pages, dimensions, pixel size, offsets)'] = str(sum(all(r[k] for k in ('n_pages', 'width_px', 'height_px', 'mpp_x_um', 'z_offsets_nm')) for r in M))
+G['pixel size at 40x, rounded (um)'] = f2(float(one('mpp_x_um')))
+G['pixel size at 2.5x (um)'] = f2(float(one('mpp_x_um')) * 16)
+
+bad = []
+for k, want in CLAIMED.items():
+    got = G[k]; good = got == want
+    print(('OK  ' if good else 'MISMATCH'), f'{k}: computed {got} | stated {want}')
+    if not good: bad.append(k)
+assert set(G) == set(CLAIMED)
+print(f'\n{len(CLAIMED)} numbers checked; MISMATCHES:', bad if bad else 'none')
+sys.exit(1 if bad else 0)

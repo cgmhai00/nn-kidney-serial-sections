@@ -1,0 +1,9 @@
+# Python 3.11.9 (interpreter, not a pip package): the verification environment of the analysis scripts.
+# Image analysis and the quickstart notebook:
+tifffile==2026.3.3
+zarr==3.1.6
+imagecodecs==2026.3.6
+numpy==2.4.6
+scipy==1.17.1
+scikit-image==0.26.0
+# check_numbers.py uses the Python standard library only.

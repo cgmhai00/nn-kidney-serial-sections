@@ -1,0 +1,17 @@
+{
+  "stack_file": "NN_0060_Z1.ndpi",
+  "stack_y": 11444,
+  "stack_x": 39304,
+  "size": 512,
+  "provenance": {
+    "acquisition_id": "NN_0060_Z1",
+    "profile": "A",
+    "coordinate_scope": "Native 40x pixel coordinates of the top-left corner of a window centred on a glomerulus (Figure 1e)."
+  },
+  "local_example_checksums": {
+    "NN_0060_Z1.ndpi": {
+      "md5": "cc4054be1544299f239c45417f111a8f",
+      "scope": "local_copy_of_the_deposited_file"
+    }
+  }
+}

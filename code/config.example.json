@@ -1,0 +1,8 @@
+{
+  "data_root": "..",
+  "metadata": "metadata.csv",
+  "output_root": "../analysis-output",
+  "image_folders": {
+    "NN_Z1": "nn_z1"
+  }
+}
