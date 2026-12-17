@@ -5,8 +5,7 @@ The collection holds 907 consecutive haematoxylin and eosin sections cut through
 both kidneys of one mouse, every section retained and numbered in cutting order
 and imaged at 40x (series NN, files NN_0001_Z1.ndpi to NN_0907_Z1.ndpi, one per
 section; section 42 was not imaged). The images (906 NDPI files, 1.07 TB) are in the
-BioImage Archive (CC BY 4.0); this repository is archived at
-https://doi.org/10.5281/zenodo.24990829.
+BioImage Archive (CC BY 4.0).
 
 ## Contents
 
