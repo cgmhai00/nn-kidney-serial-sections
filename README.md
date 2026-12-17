@@ -1,6 +1,6 @@
-Whole-slide images of 907 consecutive sections through both kidneys of one mouse at 40x
+# Whole-slide images of 907 consecutive sections through both kidneys of one mouse at 40x
 
-1. Contents
+## 1. Contents
 
 907 consecutive haematoxylin and eosin sections cut through both kidneys of one mouse, every
 section retained and numbered in cutting order, the two kidneys side by side on each slide.
@@ -24,7 +24,7 @@ deposit_nn_z1:
   qc.csv               slide rows (tissue area, profile areas, stain angle) and pair rows
                        (similarity of each registered pair of sections)
 
-2. Specimen and file names
+## 2. Specimen and file names
 
 Both kidneys of one mouse were embedded together and cut in serial sections at a nominal 5 µm.
 The animal was a female NZB/W F1 mouse from Chen et al., Sci. Rep. 11, 22953, 2021. Every slide
@@ -35,14 +35,14 @@ by file name orders the series. Four files were renamed from their scanner names
 NN_0007_Z1, NN_0293_Z1 and NN_0294_Z1); the original names are in the scanner_filename column of metadata.csv. 
 Scan times do not follow section order; order the series by file name.
 
-3. Sections
+## 3. Sections
 
 Section 42 was not imaged. The series runs from section 41 to section 43 at that position, and
 qc.csv pairs these two sections (pair_type gap_pair). No cutting log was kept: section order
 follows the numbered slides, and losses, re-cuts and trimming were not recorded. On section 294
 profile B is torn, with a detached piece displaced below it; profile A is intact.
 
-4. Reading
+## 4. Reading
 
 Each file holds an image pyramid from 40x (NDPI tag 65421) and macro pages (negative tag 65421).
 Read the plane at focal offset 0 (NDPI tag 65424; 0 when absent), as all values in qc.csv do.
@@ -57,19 +57,19 @@ verifies NN_0060_Z1.ndpi, lists its pages, reads one 512 x 512 window at 40x and
 Verification environment: Python 3.11.9; tifffile 2026.3.3; zarr 3.1.6; imagecodecs 2026.3.6;
 numpy 2.4.6; scipy 1.17.1; scikit-image 0.26.0. Headers record NZAcquire 1.2.0.18 for all files.
 
-5. Missing values
+## 5. Missing values
 
 A blank value in the tables means not applicable or not assessed 
 (the missing column of data_dictionary.csv gives the reason per column), never zero. 
 The byte size of each image file is given in the file_size_bytes column of metadata.csv; 
 compare it with each downloaded file. 
 
-6. Scope
+## 6. Scope
 
 One animal scanned on one scanner unit: the collection supports technical method development
 such as serial-section registration and three-dimensional reconstruction. The 5 µm section
 thickness is the nominal microtome setting.
 
-7. Licence
+## 7. Licence
 
 Images, this README and the tables in deposit_nn_z1 of the code repository: CC BY 4.0. Code in the code repository: MIT licence.
