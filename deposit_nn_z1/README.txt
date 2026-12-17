@@ -13,8 +13,7 @@ root.
 
 The three tables that describe the images, the analysis code, check_numbers.py and the
 quick-start notebook are in the code repository
-https://github.com/cgmhai00/nn-kidney-serial-sections
-(archived at https://doi.org/10.5281/zenodo.24990829). The tables are in its folder
+https://github.com/cgmhai00/nn-kidney-serial-sections. The tables are in its folder
 deposit_nn_z1:
 
   data_dictionary.csv  definition, unit, missing-value meaning and vocabulary of every column
