@@ -1,4 +1,4 @@
-# Whole-slide images of 907 consecutive sections through both kidneys of one mouse at 40x
+# Whole-slide images of 907 consecutive sections through both kidneys of a single mouse at 40x magnification
 
 Code and accompanying tables for the Scientific Data descriptor of the same title (Lin, Hsieh & Kuo).
 The collection holds 907 consecutive haematoxylin and eosin sections cut through
@@ -12,6 +12,9 @@ section). The images (907 NDPI files, 1.06 TB) are in the BioImage Archive (CC B
 |---|---|
 | `code/` | Analysis scripts, `check_numbers.py` and the quick-start notebook |
 | `deposit_nn_z1/` | The tables that describe the images: metadata.csv, qc.csv, data_dictionary.csv, and a copy of the README.txt of the archive entry |
+| `changes_qc_v1.0_to_v1.1.csv` | Every qc.csv row changed, added or removed between versions 1.0 and 1.1, with both values |
+| `RELEASE_NOTES_v1.1.0.md`, `RELEASE_NOTES_v1.1.1.md` | Changes in each release |
+| `LICENSE` | MIT licence of the code |
 
 The BioImage Archive entry holds only the image folder `nn_z1/` and README.txt;
 the tables and the code are here. `deposit_nn_z1/README.txt` describes the
@@ -36,6 +39,9 @@ scikit-image 0.25.2, with the equivalent `min_size=1251` / `area_threshold=5001`
 arguments of that scikit-image version); rerun in that environment, the other rows
 matched the deposited values (slide values exactly, pair NCC within 0.001), so they
 were kept.
+
+Version 1.1.1 (December 2026): the quick-start notebook, whose saved output still showed
+the version 1.0 tables (906 files), was brought up to date. The tables are unchanged.
 
 ## Installation
 

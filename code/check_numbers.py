@@ -3,8 +3,8 @@
 Each number is computed from the tables, formatted as the text writes it, and compared with the value stated in the
 descriptor (CLAIMED below). Prints OK or MISMATCH per number; exit code 1 on any mismatch. Python standard library only.
 
-Usage: python check_numbers.py [deposit_dir]   (default: the folder above this code directory, as in the archive entry,
-or a sibling deposit_nn_z1 folder)
+Usage: python check_numbers.py [deposit_dir]   (default: the folder above this code directory if it holds metadata.csv,
+otherwise the deposit_nn_z1 folder of this repository)
 """
 import csv
 import statistics
