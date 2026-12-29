@@ -4,8 +4,7 @@ Code and accompanying tables for the Scientific Data descriptor of the same titl
 The collection holds 907 consecutive haematoxylin and eosin sections cut through
 both kidneys of one mouse, every section retained and numbered in cutting order
 and imaged at 40x (series NN, files NN_0001_Z1.ndpi to NN_0907_Z1.ndpi, one per
-section; section 42 was not imaged). The images (906 NDPI files, 1.07 TB) are in the
-BioImage Archive (CC BY 4.0).
+section). The images (907 NDPI files, 1.06 TB) are in the BioImage Archive (CC BY 4.0).
 
 ## Contents
 
@@ -25,6 +24,18 @@ The scanner file names of two pairs of sections were interchanged and have been
 corrected: NN_0006_Z1 and NN_0007_Z1, and NN_0293_Z1 and NN_0294_Z1, each carry the
 other's scanner name. File names give the cutting order; `scanner_filename` keeps
 the original names. Scan times do not follow section order.
+
+Version 1.1 (December 2026): section 42, not imaged before, and the ten sections whose
+2018 files held several focal planes (130, 153, 266, 389, 854, 901, 904, 905, 906, 907)
+were scanned as single-plane files on 21 December 2026 on the same scanner unit
+(NZAcquire 3.3.10). metadata.csv now has 907 rows, every file one focal plane; qc.csv has
+907 slide rows and 1,802 pair rows (sections 41-42 and 42-43 replace the former 41-43
+gap pair). The rows of the eleven rescanned files and of their pairs were computed with
+the same scripts (Python 3.10, tifffile 2025.5.10, imagecodecs 2025.3.30, scipy 1.15.3,
+scikit-image 0.25.2, with the equivalent `min_size=1251` / `area_threshold=5001`
+arguments of that scikit-image version); rerun in that environment, the other rows
+matched the deposited values (slide values exactly, pair NCC within 0.001), so they
+were kept.
 
 ## Installation
 

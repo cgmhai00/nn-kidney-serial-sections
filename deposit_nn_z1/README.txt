@@ -4,11 +4,10 @@ Whole-slide images of 907 consecutive sections through both kidneys of one mouse
 
 907 consecutive haematoxylin and eosin sections cut through both kidneys of one mouse, every
 section retained and numbered in cutting order, the two kidneys side by side on each slide.
-Images: 906 native NDPI files, 1.07 TB, one 40x file per section, in the nn_z1 directory
-(NN_0001_Z1.ndpi to NN_0907_Z1.ndpi; section 42 was not imaged). Paths are relative to this
-root.
+Images: 907 native NDPI files, 1.06 TB, one 40x file per section, in the nn_z1 directory
+(NN_0001_Z1.ndpi to NN_0907_Z1.ndpi). Paths are relative to this root.
 
-  nn_z1/               the 906 images
+  nn_z1/               the 907 images
   README.txt           this file
 
 The three tables that describe the images, the analysis code, check_numbers.py and the
@@ -38,26 +37,31 @@ series by file name.
 
 3. Sections
 
-Section 42 was not imaged. The series runs from section 41 to section 43 at that position, and
-qc.csv pairs these two sections (pair_type gap_pair). No cutting log was kept: section order
+Every section from 1 to 907 has one file. Sections 1 to 907 were scanned between 25 October and
+8 November 2018 (NZAcquire 1.2.0.18), except eleven: section 42 and the ten sections whose 2018
+files held several focal planes (130, 153, 266, 389, 854, 901, 904, 905, 906 and 907) were scanned
+as single-plane files on 21 December 2026 on the same scanner unit (NZAcquire 3.3.10); the
+scan_datetime_tiff and software columns of metadata.csv record this per file. No cutting log was
+kept: section order
 follows the numbered slides, and losses, re-cuts and trimming were not recorded. On section 294
 profile B is torn, with a detached piece displaced below it; profile A is intact.
 
 4. Reading
 
 Each file holds an image pyramid from 40x (NDPI tag 65421) and macro pages (negative tag 65421).
-Read the plane at focal offset 0 (NDPI tag 65424; 0 when absent), as all values in qc.csv do.
-Ten files hold more than one focal plane, as acquired (n_z_planes and z_offsets_nm in
-metadata.csv); their plane at offset 0 is read as in every other file. They are
-NN_0130_Z1, NN_0153_Z1, NN_0266_Z1, NN_0389_Z1, NN_0854_Z1,
-NN_0901_Z1, NN_0904_Z1, NN_0905_Z1, NN_0906_Z1 and NN_0907_Z1.
+Every file holds a single focal plane at the scanner focus surface (focal offset 0; NDPI tag
+65424, 0 when absent), from which all values in qc.csv are read.
 NDPI is a format read by OpenSlide, QuPath, Bio-Formats and tifffile; the values here were
 produced with tifffile. The notebook code/quickstart/quickstart.ipynb in the code repository
 verifies NN_0060_Z1.ndpi, lists its pages, reads one 512 x 512 window at 40x and lists the
 sections.
 
 Verification environment: Python 3.11.9; tifffile 2026.3.3; zarr 3.1.6; imagecodecs 2026.3.6;
-numpy 2.4.6; scipy 1.17.1; scikit-image 0.26.0. Headers record NZAcquire 1.2.0.18 for all files.
+numpy 2.4.6; scipy 1.17.1; scikit-image 0.26.0. The qc.csv rows of the eleven files scanned in
+2026 (slide rows, and pair rows with a neighbouring section) were computed with the same scripts
+in Python 3.10 with tifffile 2025.5.10, imagecodecs 2025.3.30, scipy 1.15.3 and scikit-image
+0.25.2; rerun there, the other rows matched the deposited values (slide values exactly, pair NCC
+within 0.001).
 
 5. Missing values
 
@@ -70,7 +74,9 @@ file.
 
 One animal scanned on one scanner unit: the collection supports technical method development
 such as serial-section registration and three-dimensional reconstruction. The 5 µm section
-thickness is the nominal microtome setting.
+thickness is the laboratory's standard microtome setting; no cutting log was kept and
+the setting could not be confirmed. An image-based estimate of the section spacing from
+glomerular profiles gave 4.0 µm (95% CI 3.4 to 4.6 µm), so the true spacing may be smaller.
 
 7. Licence
 

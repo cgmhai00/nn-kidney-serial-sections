@@ -21,28 +21,28 @@ if not (D / 'metadata.csv').is_file():
 # The numbers the descriptor states (text, Table 1 and figures) and a few further summary values of the
 # deposited tables (files per month, autofocus points, 5th percentiles, profile tracking).
 CLAIMED = {
-    'files': '906', 'sections numbered': '907', 'total size': '1.07 TB', 'nominal span at 5 um': '4.5 mm',
-    'sections not imaged': '42', 'files per section': '1',
+    'files': '907', 'sections numbered': '907', 'total size': '1.06 TB', 'nominal span at 5 um': '4.5 mm',
+    'sections not imaged': '', 'files per section': '1',
     'files whose deposit name differs from the scanner name': 'NN_0006_Z1, NN_0007_Z1, NN_0293_Z1, NN_0294_Z1',
-    'multi-plane files': '10', 'pages of the single-plane files': '8', 'macro pages per file': '2',
-    'pixel size': '0.23047 × 0.23052 µm', 'scanner': 'C13220, unit serial 000046', 'software': 'NZAcquire 1.2.0.18',
-    'JPEG quality; chroma': '80; 4:4:4', 'acquisition period': '25 October to 8 November 2018',
-    'files per month (October; November)': '606; 300', 'autofocus points per file (median; range)': '36; 3 to 89',
-    'width range (px)': '11,520 to 161,280', 'height range (px)': '13,824 to 101,376',
+    'multi-plane files': '0', 'pages of the single-plane files': '8', 'macro pages per file': '2',
+    'pixel size': '0.23047 × 0.23052 µm', 'scanner': 'C13220, unit serial 000046', 'software': 'NZAcquire 1.2.0.18; NZAcquire 3.3.10',
+    'JPEG quality; chroma': '80; 4:4:4', 'acquisition period': '25 October 2018 to 21 December 2026',
+    'files per month (2018-10; 2018-11; 2026-12)': '596; 300; 11', 'autofocus points per file (median; range)': '36; 6 to 89',
+    'width range (px)': '19,200 to 161,280', 'height range (px)': '13,824 to 101,376',
     'accompanying files': '4',
-    'slide rows of the collection screen': '906',
+    'slide rows of the collection screen': '907',
     'tissue area: median; range (mm2)': '69; 0.2 to 89.6',
     'stain angle: median (degrees)': '21.4',
     'tissue area: median, one decimal (mm2)': '68.6', 'stain angle: range (degrees)': '15.4 to 31.1',
-    'sections within 3 scaled MAD of the median stain angle': '866 of 906',
-    'pairs: profile A; profile B; total': '895; 905; 1,800',
+    'sections within 3 scaled MAD of the median stain angle': '866 of 907',
+    'pairs: profile A; profile B; total': '896; 906; 1,802',
     'median NCC: profile A; profile B': '0.74; 0.74', '5th percentile NCC: profile A; profile B': '0.60; 0.58',
-    'pairs with NCC of 0.3 or above': '1,799 of 1,800',
+    'pairs with NCC of 0.3 or above': '1,801 of 1,802',
     'median Dice of the registered profiles': '0.98',
-    'gap pair 41 to 43 NCC: profile A; profile B': '0.81; 0.81',
+    'section 41 to 42 and 42 to 43 NCC: profile A; profile B': '0.81, 0.83; 0.78, 0.83',
     'pairs below 0.3': 'B 294 to 295',
     'section 294 to 295 NCC: profile A; profile B': '0.68; 0.17', 'last section with profile A tracked': '897',
-    'files with header fields read (pages, dimensions, pixel size, offsets)': '906',
+    'files with header fields read (pages, dimensions, pixel size, offsets)': '907',
     'pixel size at 40x, rounded (um)': '0.23', 'pixel size at 2.5x (um)': '3.69',
 }
 
@@ -68,13 +68,13 @@ one = lambda k: (lambda s: s.pop() if len(s) == 1 else f'not constant: {sorted(s
 G['macro pages per file'] = one('macro_pages')
 G['pixel size'] = f"{one('mpp_x_um')} × {one('mpp_y_um')} µm"
 G['scanner'] = f"{one('scanner_model')}, unit serial {one('scanner_serial')}"
-G['software'] = one('software')
+G['software'] = '; '.join(sorted({r['software'] for r in M}))
 G['JPEG quality; chroma'] = f"{one('jpeg_quality')}; {one('chroma_sampling')}"
 dt = sorted(datetime.fromisoformat(r['scan_datetime_tiff']) for r in M)
-G['acquisition period'] = f'{dt[0].day} {dt[0]:%B} to {dt[-1].day} {dt[-1]:%B} {dt[-1].year}' if dt[0].year == dt[-1].year else 'spans years'
+G['acquisition period'] = f'{dt[0].day} {dt[0]:%B} to {dt[-1].day} {dt[-1]:%B} {dt[-1].year}' if dt[0].year == dt[-1].year else f'{dt[0].day} {dt[0]:%B} {dt[0].year} to {dt[-1].day} {dt[-1]:%B} {dt[-1].year}'
 mon = {}
 for r in M: mon[r['scan_datetime_tiff'][:7]] = mon.get(r['scan_datetime_tiff'][:7], 0) + 1
-G['files per month (October; November)'] = f"{mon.get('2018-10', 0)}; {mon.get('2018-11', 0)}" if len(mon) == 2 else str(mon)
+G['files per month (2018-10; 2018-11; 2026-12)'] = f"{mon.get('2018-10', 0)}; {mon.get('2018-11', 0)}; {mon.get('2026-12', 0)}" if len(mon) == 3 else str(mon)
 fp = [int(r['n_focus_points']) for r in M]
 G['autofocus points per file (median; range)'] = f'{statistics.median(fp):g}; {min(fp)} to {max(fp)}'
 w = [int(r['width_px']) for r in M]; h = [int(r['height_px']) for r in M]
@@ -105,8 +105,8 @@ G['median NCC: profile A; profile B'] = f'{f2(statistics.median(nc(PA)))}; {f2(s
 G['5th percentile NCC: profile A; profile B'] = f'{f2(pct5(nc(PA)))}; {f2(pct5(nc(PB)))}'
 G['pairs with NCC of 0.3 or above'] = f"{sum(x >= .3 for x in nc(P)):,} of {len(P):,}"
 G['median Dice of the registered profiles'] = f2(statistics.median(fl(r['dice']) for r in P))
-gp = {r['profile']: fl(r['ncc']) for r in P if r['pair_type'] == 'gap_pair' and r['section_number'] == '41' and sec[r['next_acquisition_id']] == 43}
-G['gap pair 41 to 43 NCC: profile A; profile B'] = f"{f2(gp['A'])}; {f2(gp['B'])}"
+n42 = {(r['profile'], r['section_number']): fl(r['ncc']) for r in P if r['section_number'] in ('41', '42')}
+G['section 41 to 42 and 42 to 43 NCC: profile A; profile B'] = '; '.join(f"{f2(n42[(p, '41')])}, {f2(n42[(p, '42')])}" for p in 'AB')
 low = sorted((r['profile'], int(r['section_number']), sec[r['next_acquisition_id']]) for r in P if fl(r['ncc']) < .3)
 G['pairs below 0.3'] = '; '.join(f'{p} {x} to {y}' for p, x, y in low)
 p294 = {r['profile']: fl(r['ncc']) for r in P if r['section_number'] == '294'}
