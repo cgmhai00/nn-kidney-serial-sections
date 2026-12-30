@@ -1,9 +1,9 @@
-Whole-slide images of 907 consecutive sections through both kidneys of one mouse at 40x
+Whole-slide images of 907 serial histological sections from both kidneys of one mouse
 
 1. Contents
 
-907 consecutive haematoxylin and eosin sections cut through both kidneys of one mouse, every
-section retained and numbered in cutting order, the two kidneys side by side on each slide.
+907 consecutively numbered haematoxylin and eosin sections through both kidneys of one mouse,
+the two kidneys side by side on each slide.
 Images: 907 native NDPI files, 1.06 TB, one 40x file per section, in the nn_z1 directory
 (NN_0001_Z1.ndpi to NN_0907_Z1.ndpi). Paths are relative to this root.
 
@@ -24,7 +24,7 @@ deposit_nn_z1:
 
 2. Specimen and file names
 
-Both kidneys of one mouse were embedded together and cut in serial sections at a nominal 5 µm.
+Both kidneys of one mouse were embedded together and cut in serial sections on a rotary microtome.
 The animal was a female NZB/W F1 mouse from Chen et al., Sci. Rep. 11, 22953, 2021. Every slide
 carries the two kidneys side by side as profiles A and B; which is the left and which the right
 kidney was not recorded. NN is the source-study specimen code. Files are named
@@ -73,10 +73,12 @@ file.
 6. Scope
 
 One animal scanned on one scanner unit: the collection supports technical method development
-such as serial-section registration and three-dimensional reconstruction. The 5 µm section
-thickness is the laboratory's standard microtome setting; no cutting log was kept and
-the setting could not be confirmed. An image-based estimate of the section spacing from
-glomerular profiles gave 4.0 µm (95% CI 3.6 to 4.6 µm), so the true spacing may be smaller.
+such as serial-section registration and three-dimensional reconstruction. The laboratory's usual
+microtome setting was 5 µm; no cutting log was kept, and the setting and the physical distance
+between sections could not be confirmed. Use the section number as an ordinal index. An
+exploratory image-based estimate of the section spacing from clusters of nuclei, mostly glomeruli
+(folder spacing of the code repository), gave 4.0 µm (95% CI 3.6 to 4.6 µm); it assumes spherical
+clusters and uniform spacing and does not measure the thickness of individual sections.
 
 7. Licence
 

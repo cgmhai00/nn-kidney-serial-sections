@@ -1,4 +1,5 @@
-"""Recompute every number the descriptor quotes from the accompanying files (metadata.csv and qc.csv) and, for the
+"""Recompute every number the descriptor quotes from the accompanying files (metadata.csv and qc.csv, and
+changes_qc_v1.0_to_v1.1.csv in the repository root) and, for the
 section spacing, from spacing/glom_sphere_fits.csv of this repository (via spacing_summary.py).
 
 Each number is computed from the tables, formatted as the text writes it, and compared with the value stated in the
@@ -19,8 +20,8 @@ D = Path(sys.argv[1]) if len(sys.argv) > 1 else (HERE.parent if (HERE.parent / '
 if not (D / 'metadata.csv').is_file():
     raise SystemExit(f'deposit not found: {D} (pass the folder holding metadata.csv)')
 
-# The numbers the descriptor states (text, Table 1 and figures) and a few further summary values of the
-# deposited tables (files per month, autofocus points, 5th percentiles, profile tracking).
+# The numbers the descriptor states (text, Table 1 and figure legends) and a few further summary values of the
+# deposited tables and of README.txt (files per month, autofocus points, the spacing interval, radius and span).
 CLAIMED = {
     'files': '907', 'sections numbered': '907', 'total size': '1.06 TB', 'nominal span at 5 um': '4.5 mm',
     'sections not imaged': '', 'files per section': '1',
@@ -50,6 +51,20 @@ CLAIMED = {
     'spacing: median (um); bootstrap 95% CI (um)': '4.0; 3.6 to 4.6', 'spacing: nominal 5 um outside the CI': 'yes',
     'spacing: median radius (um)': '31', 'spacing: span at the median spacing (mm)': '3.6',
     'spacing: nominal span longer than the estimated span by (%)': '25',
+    'files acquired in 2018; in 2026': '896; 11',
+    'image levels per file (magnifications)': '6 (40;20;10;5;2.5;1.25)',
+    'pixel size at 1.25x, square approximation (um)': '7.375',
+    'transitions between numbered slides': '906',
+    'last section with profile B tracked': '907',
+    'sections whose total area exceeds the tracked areas by more than 1 mm2': '16',
+    'largest excess of total over tracked area (section: mm2)': '452: 7.89; 294: 6.84',
+    'stain angle: scaled MAD; upper limit (degrees)': '2.37; 28.53',
+    'sections above; below the 3 scaled MAD limits of the stain angle': '41; 0',
+    'profile B area in sections 293; 294; 295 (mm2)': '34.81; 20.70; 34.76',
+    'pair with the lowest Dice: pair; NCC; Dice': 'B 903 to 904; 0.38; 0.32',
+    'release v1.0, section 41 to 43 NCC: profile A; profile B': '0.81; 0.81',
+    'pair rows from v1.0 to v1.1: removed; added': '2; 4',
+    'slide rows changed or added from v1.0 to v1.1; all from files scanned in 2026': '11; yes',
 }
 
 rd = lambda name: list(csv.DictReader(open(D / name, encoding='utf-8', newline='')))
@@ -132,6 +147,28 @@ G['spacing: nominal 5 um outside the CI'] = 'yes' if not lo <= 5 <= hi else 'no'
 G['spacing: median radius (um)'] = f"{SP['median radius (um)']:.0f}"
 G['spacing: span at the median spacing (mm)'] = f1(SP['span at the median spacing (mm)'])
 G['spacing: nominal span longer than the estimated span by (%)'] = f"{(SP['nominal span over estimated span'] - 1) * 100:.0f}"
+
+G['files acquired in 2018; in 2026'] = f"{sum(r['scan_datetime_tiff'][:4] == '2018' for r in M)}; {sum(r['scan_datetime_tiff'][:4] == '2026' for r in M)}"
+G['image levels per file (magnifications)'] = f"{one('pyramid_levels')} ({one('magnifications')})"
+G['pixel size at 1.25x, square approximation (um)'] = f"{float(one('mpp_x_um')) * 32:.3f}"
+G['transitions between numbered slides'] = str(len({(r['section_number'], r['next_acquisition_id']) for r in P}))
+G['last section with profile B tracked'] = str(max(int(r['section_number']) for r in S if r['profile_B_area_mm2']))
+ex = sorted(((fl(r['tissue_mm2']) - sum(fl(r[k]) for k in ('profile_A_area_mm2', 'profile_B_area_mm2') if r[k]), int(r['section_number'])) for r in S), reverse=True)
+G['sections whose total area exceeds the tracked areas by more than 1 mm2'] = str(sum(e > 1 for e, _ in ex))
+G['largest excess of total over tracked area (section: mm2)'] = '; '.join(f'{n}: {f2(e)}' for e, n in ex[:2])
+G['stain angle: scaled MAD; upper limit (degrees)'] = f'{f2(mad)}; {f2(med + 3 * mad)}'
+G['sections above; below the 3 scaled MAD limits of the stain angle'] = f'{sum(x > med + 3 * mad for x in a)}; {sum(x < med - 3 * mad for x in a)}'
+bA = {int(r['section_number']): fl(r['profile_B_area_mm2']) for r in S if r['profile_B_area_mm2']}
+G['profile B area in sections 293; 294; 295 (mm2)'] = '; '.join(f2(bA[n]) for n in (293, 294, 295))
+dm = min(P, key=lambda r: fl(r['dice']))
+G['pair with the lowest Dice: pair; NCC; Dice'] = f"{dm['profile']} {int(dm['section_number'])} to {sec[dm['next_acquisition_id']]}; {f2(fl(dm['ncc']))}; {f2(fl(dm['dice']))}"
+CH = list(csv.DictReader(open(HERE.parent / 'changes_qc_v1.0_to_v1.1.csv', encoding='utf-8', newline='')))   # in the repository root
+g43 = {r['profile']: fl(r['ncc_v1.0']) for r in CH if r['change'] == 'removed' and r['acquisition_id'] == 'NN_0041_Z1' and r['next_acquisition_id'] == 'NN_0043_Z1'}
+G['release v1.0, section 41 to 43 NCC: profile A; profile B'] = f"{f2(g43['A'])}; {f2(g43['B'])}"
+G['pair rows from v1.0 to v1.1: removed; added'] = f"{sum(r['row_type'] == 'pair' and r['change'] == 'removed' for r in CH)}; {sum(r['row_type'] == 'pair' and r['change'] == 'added' for r in CH)}"
+cs = {r['acquisition_id'] for r in CH if r['row_type'] == 'slide'}
+y26 = {r['acquisition_id'] for r in M if r['scan_datetime_tiff'][:4] == '2026'}
+G['slide rows changed or added from v1.0 to v1.1; all from files scanned in 2026'] = f"{len(cs)}; {'yes' if cs == y26 else 'no'}"
 
 bad = []
 for k, want in CLAIMED.items():

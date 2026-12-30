@@ -1,9 +1,9 @@
-# Whole-slide images of 907 consecutive sections through both kidneys of a single mouse at 40x magnification
+# Whole-slide images of 907 serial histological sections from both kidneys of one mouse
 
 Code and accompanying tables for the Scientific Data descriptor of the same title (Lin, Hsieh & Kuo).
-The collection holds 907 consecutive haematoxylin and eosin sections cut through
-both kidneys of one mouse, every section retained and numbered in cutting order
-and imaged at 40x (series NN, files NN_0001_Z1.ndpi to NN_0907_Z1.ndpi, one per
+The collection holds 907 consecutively numbered haematoxylin and eosin sections
+through both kidneys of one mouse, the two kidneys side by side on each slide,
+imaged at 40x (series NN, files NN_0001_Z1.ndpi to NN_0907_Z1.ndpi, one per
 section). The images (907 NDPI files, 1.06 TB) are in the BioImage Archive (CC BY 4.0).
 
 ## Contents
@@ -14,7 +14,7 @@ section). The images (907 NDPI files, 1.06 TB) are in the BioImage Archive (CC B
 | `deposit_nn_z1/` | The tables that describe the images: metadata.csv, qc.csv, data_dictionary.csv, and a copy of the README.txt of the archive entry |
 | `spacing/` | The fitted clusters of nuclei behind the section-spacing estimate (glom_sphere_fits.csv) and their description (README.md) |
 | `changes_qc_v1.0_to_v1.1.csv` | Every qc.csv row changed, added or removed between versions 1.0 and 1.1, with both values |
-| `RELEASE_NOTES_v1.1.0.md`, `RELEASE_NOTES_v1.1.1.md`, `RELEASE_NOTES_v1.1.2.md`, `RELEASE_NOTES_v1.1.3.md` | Changes in each release |
+| `RELEASE_NOTES_v1.1.0.md` to `RELEASE_NOTES_v1.1.4.md` | Changes in each release |
 | `LICENSE` | MIT licence of the code |
 
 The BioImage Archive entry holds only the image folder `nn_z1/` and README.txt;
@@ -54,6 +54,12 @@ are unchanged.
 Version 1.1.3 (December 2026): a compiled Python cache file included in the version 1.1.2
 archive by mistake was removed. Nothing else changed.
 
+Version 1.1.4 (December 2026): the descriptor was retitled "Whole-slide images of 907
+serial histological sections from both kidneys of one mouse". The titles and descriptions
+in this README, deposit_nn_z1/README.txt and spacing/README.md were brought into line with
+it, and `check_numbers.py` now also checks the further values the revised descriptor
+quotes (59 numbers). The tables, the fitted values and the analysis scripts are unchanged.
+
 ## Installation
 
 ```
@@ -70,7 +76,8 @@ cd code
 python check_numbers.py [deposit_dir]
 ```
 
-Recomputes every number the descriptor quotes from metadata.csv and qc.csv, and
+Recomputes every number the descriptor quotes from metadata.csv, qc.csv and
+`changes_qc_v1.0_to_v1.1.csv`, and
 the section-spacing numbers from `spacing/glom_sphere_fits.csv` (via
 `spacing_summary.py`), prints OK or MISMATCH per number and exits with code 1 on any
 mismatch. By default it reads `deposit_nn_z1/` of this repository.

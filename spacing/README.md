@@ -1,10 +1,10 @@
 # Section spacing: fitted clusters of nuclei
 
-`glom_sphere_fits.csv` holds the fits behind the section-spacing estimate of the descriptor
-(Technical validation, "Section spacing"). `code/spacing_summary.py` applies the selection the
-descriptor states and prints its numbers; `code/check_numbers.py` checks them against the text.
+`glom_sphere_fits.csv` holds the fits behind the exploratory section-spacing estimate of the
+descriptor (Technical Validation). `code/spacing_summary.py` applies the selection and prints the
+numbers; `code/check_numbers.py` checks them against the descriptor and README.txt.
 
-## Method, as described in the descriptor
+## Method
 
 No cutting log was kept and the 5 µm microtome setting could not be confirmed, so the spacing of
 the sections was estimated from the images. In cortical regions of about 550 × 550 µm, 51
@@ -43,6 +43,6 @@ The fitting parameters were bounded: `R` 15 to 70 µm, `t` 1.5 to 12 µm, `z0` �
 ## Limitation
 
 The code that detected the clusters in the images and fitted each sphere was not kept. This folder
-starts from the fitted values: the summary and every number the descriptor states about the
-spacing can be recomputed exactly from them, but the fits themselves cannot be rerun from this
+starts from the fitted values: the summary and every number reported about the spacing can be
+recomputed exactly from them, but the fits themselves cannot be rerun from this
 repository. The values are provided under CC BY 4.0, as the tables in `deposit_nn_z1/`.

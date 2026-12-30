@@ -1,8 +1,8 @@
-"""Summarise the section-spacing estimate of the descriptor from spacing/glom_sphere_fits.csv.
+"""Summarise the exploratory section-spacing estimate of the descriptor from spacing/glom_sphere_fits.csv.
 
 The table holds one row per cluster of nuclei (mostly glomerular tufts) fitted with a model of a sphere cut into
-sections of equal thickness (see spacing/README.md). This script applies the selection the descriptor states and
-prints the numbers of the Technical validation paragraph "Section spacing": the regions sampled, the well-fitted
+sections of equal thickness (see spacing/README.md). This script applies the selection described there and
+prints the numbers reported about the spacing: the regions sampled, the well-fitted
 clusters, the median spacing with its bootstrap 95% confidence interval, the median radius and the span of the
 series at the median spacing. Python standard library only.
 
