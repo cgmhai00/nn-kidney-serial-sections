@@ -14,7 +14,7 @@ section). The images (907 NDPI files, 1.06 TB) are in the BioImage Archive (CC B
 | `deposit_nn_z1/` | The tables that describe the images: metadata.csv, qc.csv, data_dictionary.csv, and a copy of the README.txt of the archive entry |
 | `spacing/` | The fitted clusters of nuclei behind the section-spacing estimate (glom_sphere_fits.csv) and their description (README.md) |
 | `changes_qc_v1.0_to_v1.1.csv` | Every qc.csv row changed, added or removed between versions 1.0 and 1.1, with both values |
-| `RELEASE_NOTES_v1.1.0.md`, `RELEASE_NOTES_v1.1.1.md`, `RELEASE_NOTES_v1.1.2.md` | Changes in each release |
+| `RELEASE_NOTES_v1.1.0.md`, `RELEASE_NOTES_v1.1.1.md`, `RELEASE_NOTES_v1.1.2.md`, `RELEASE_NOTES_v1.1.3.md` | Changes in each release |
 | `LICENSE` | MIT licence of the code |
 
 The BioImage Archive entry holds only the image folder `nn_z1/` and README.txt;
@@ -50,6 +50,9 @@ Version 1.1.2 (December 2026): the fitted values behind the section-spacing esti
 the bootstrap 95% confidence interval of the median spacing (4.0 µm) is 3.6 to 4.6 µm, not
 3.4 to 4.6 µm as stated before, and deposit_nn_z1/README.txt was corrected. The other tables
 are unchanged.
+
+Version 1.1.3 (December 2026): a compiled Python cache file included in the version 1.1.2
+archive by mistake was removed. Nothing else changed.
 
 ## Installation
 
