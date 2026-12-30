@@ -12,8 +12,9 @@ section). The images (907 NDPI files, 1.06 TB) are in the BioImage Archive (CC B
 |---|---|
 | `code/` | Analysis scripts, `check_numbers.py` and the quick-start notebook |
 | `deposit_nn_z1/` | The tables that describe the images: metadata.csv, qc.csv, data_dictionary.csv, and a copy of the README.txt of the archive entry |
+| `spacing/` | The fitted clusters of nuclei behind the section-spacing estimate (glom_sphere_fits.csv) and their description (README.md) |
 | `changes_qc_v1.0_to_v1.1.csv` | Every qc.csv row changed, added or removed between versions 1.0 and 1.1, with both values |
-| `RELEASE_NOTES_v1.1.0.md`, `RELEASE_NOTES_v1.1.1.md` | Changes in each release |
+| `RELEASE_NOTES_v1.1.0.md`, `RELEASE_NOTES_v1.1.1.md`, `RELEASE_NOTES_v1.1.2.md` | Changes in each release |
 | `LICENSE` | MIT licence of the code |
 
 The BioImage Archive entry holds only the image folder `nn_z1/` and README.txt;
@@ -43,6 +44,13 @@ were kept.
 Version 1.1.1 (December 2026): the quick-start notebook, whose saved output still showed
 the version 1.0 tables (906 files), was brought up to date. The tables are unchanged.
 
+Version 1.1.2 (December 2026): the fitted values behind the section-spacing estimate
+(`spacing/glom_sphere_fits.csv`) and `code/spacing_summary.py` were added, and
+`check_numbers.py` now also checks the spacing numbers. Recomputed from the fitted values,
+the bootstrap 95% confidence interval of the median spacing (4.0 µm) is 3.6 to 4.6 µm, not
+3.4 to 4.6 µm as stated before, and deposit_nn_z1/README.txt was corrected. The other tables
+are unchanged.
+
 ## Installation
 
 ```
@@ -59,9 +67,10 @@ cd code
 python check_numbers.py [deposit_dir]
 ```
 
-Recomputes every number the descriptor quotes from metadata.csv and qc.csv,
-prints OK or MISMATCH per number and exits with code 1 on any mismatch. By default
-it reads `deposit_nn_z1/` of this repository.
+Recomputes every number the descriptor quotes from metadata.csv and qc.csv, and
+the section-spacing numbers from `spacing/glom_sphere_fits.csv` (via
+`spacing_summary.py`), prints OK or MISMATCH per number and exits with code 1 on any
+mismatch. By default it reads `deposit_nn_z1/` of this repository.
 
 ## With images
 
@@ -83,8 +92,9 @@ Copy `code/config.example.json` to `config.json`, set `data_root` to the image
 folder and pass `--config config.json`; `data_root` and `output_root` resolve
 relative to the config file. (Instead of copying the tables, `metadata` can point
 to `deposit_nn_z1/metadata.csv` by an absolute path.) Results go to `output_root`
-(default `../analysis-output`), which must lie outside `data_root`. Every script
-accepts `--help`.
+(default `../analysis-output`), which must lie outside `data_root`. `read_headers.py`
+and `screen_sections.py` accept `--help`. `spacing_summary.py` needs no configuration
+and no images; its only, optional, argument is the path of `glom_sphere_fits.csv`.
 
 | File | Purpose |
 |---|---|
@@ -92,6 +102,7 @@ accepts `--help`.
 | screen_sections.py | Collection screen at 2.5x and 1.25x (tissue area, stain angle, profile tracking) and adjacent-section rigid screen in section order (qc.csv; run `--fetch`, then `--pairs`) |
 | register_serial_sections.py | Registration functions used by the screen |
 | package_io.py | Configuration, coded inventory and atomic file writes |
+| spacing_summary.py | Section-spacing summary from `spacing/glom_sphere_fits.csv` (no images needed; see `spacing/README.md`) |
 
 Run from the cached inputs of the original run, the screen script reproduced the
 deposited values exactly for NN_0060_Z1 (`--fetch` record and cached crops), for
@@ -104,5 +115,5 @@ crop origins, local thresholds); qc.csv holds the values the descriptor uses.
 
 ## Licence
 
-Code: MIT licence (LICENSE). Tables and README.txt in `deposit_nn_z1/`, and the
-images: CC BY 4.0.
+Code: MIT licence (LICENSE). Tables and README.txt in `deposit_nn_z1/`, the files in
+`spacing/`, and the images: CC BY 4.0.

@@ -1,4 +1,5 @@
-"""Recompute every number the descriptor quotes from the accompanying files (metadata.csv and qc.csv).
+"""Recompute every number the descriptor quotes from the accompanying files (metadata.csv and qc.csv) and, for the
+section spacing, from spacing/glom_sphere_fits.csv of this repository (via spacing_summary.py).
 
 Each number is computed from the tables, formatted as the text writes it, and compared with the value stated in the
 descriptor (CLAIMED below). Prints OK or MISMATCH per number; exit code 1 on any mismatch. Python standard library only.
@@ -44,6 +45,11 @@ CLAIMED = {
     'section 294 to 295 NCC: profile A; profile B': '0.68; 0.17', 'last section with profile A tracked': '897',
     'files with header fields read (pages, dimensions, pixel size, offsets)': '907',
     'pixel size at 40x, rounded (um)': '0.23', 'pixel size at 2.5x (um)': '3.69',
+    'spacing: cortical regions; profiles; sections': '10; A, B; 120 to 700',
+    'spacing: well-fitted clusters; their regions': '12; 5',
+    'spacing: median (um); bootstrap 95% CI (um)': '4.0; 3.6 to 4.6', 'spacing: nominal 5 um outside the CI': 'yes',
+    'spacing: median radius (um)': '31', 'spacing: span at the median spacing (mm)': '3.6',
+    'spacing: nominal span longer than the estimated span by (%)': '25',
 }
 
 rd = lambda name: list(csv.DictReader(open(D / name, encoding='utf-8', newline='')))
@@ -115,6 +121,17 @@ G['last section with profile A tracked'] = str(max(int(r['section_number']) for 
 G['files with header fields read (pages, dimensions, pixel size, offsets)'] = str(sum(all(r[k] for k in ('n_pages', 'width_px', 'height_px', 'mpp_x_um', 'z_offsets_nm')) for r in M))
 G['pixel size at 40x, rounded (um)'] = f2(float(one('mpp_x_um')))
 G['pixel size at 2.5x (um)'] = f2(float(one('mpp_x_um')) * 16)
+
+sys.path.insert(0, str(HERE))
+from spacing_summary import summarise   # noqa: E402  (reads spacing/glom_sphere_fits.csv of this repository)
+SP = summarise(); lo, hi = SP['bootstrap 95% CI (um)']
+G['spacing: cortical regions; profiles; sections'] = f"{SP['regions']}; {', '.join(SP['profiles'])}; {SP['first section']} to {SP['last section']}"
+G['spacing: well-fitted clusters; their regions'] = f"{SP['well-fitted clusters']}; {SP['regions with a well-fitted cluster']}"
+G['spacing: median (um); bootstrap 95% CI (um)'] = f"{f1(SP['median spacing (um)'])}; {f1(lo)} to {f1(hi)}"
+G['spacing: nominal 5 um outside the CI'] = 'yes' if not lo <= 5 <= hi else 'no'
+G['spacing: median radius (um)'] = f"{SP['median radius (um)']:.0f}"
+G['spacing: span at the median spacing (mm)'] = f1(SP['span at the median spacing (mm)'])
+G['spacing: nominal span longer than the estimated span by (%)'] = f"{(SP['nominal span over estimated span'] - 1) * 100:.0f}"
 
 bad = []
 for k, want in CLAIMED.items():

@@ -76,7 +76,7 @@ One animal scanned on one scanner unit: the collection supports technical method
 such as serial-section registration and three-dimensional reconstruction. The 5 µm section
 thickness is the laboratory's standard microtome setting; no cutting log was kept and
 the setting could not be confirmed. An image-based estimate of the section spacing from
-glomerular profiles gave 4.0 µm (95% CI 3.4 to 4.6 µm), so the true spacing may be smaller.
+glomerular profiles gave 4.0 µm (95% CI 3.6 to 4.6 µm), so the true spacing may be smaller.
 
 7. Licence
 
